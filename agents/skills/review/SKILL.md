@@ -125,20 +125,30 @@ When the callback arrives:
    python3 /Users/mehulkar/.agents/skills/review/scripts/session-cost.py "$CHILD_SESSION_FILE"
    ```
 
-2. Relay the review findings to the user with the recomputed `Review cost:` line. This post-callback
+2. Record the review in the cost ledger (idempotent per child session):
+
+   ```sh
+   python3 /Users/mehulkar/.agents/skills/review/scripts/record-review-cost.py \
+     --pr "<full PR URL>" --session "$CHILD_SESSION_FILE" --model "<REVIEW_MODEL>"
+   ```
+
+   It appends PR URL, PR author, title, model, tokens, and dollars to
+   `~/.config/herdr/review-costs.jsonl`. Summaries: `record-review-cost.py --summary --by pr|author|model|day`.
+   Never write review costs, findings, or model names into the PR body.
+3. Relay the review findings to the user with the recomputed `Review cost:` line. This post-callback
    value supersedes the cost line embedded by the child.
    - For one review, show that review's token total, token-category breakdown, and dollar cost.
    - When summarizing multiple reviewer callbacks, show each review's cost and a final aggregate row
      summing all four token categories, total tokens, and dollars. Do not omit cached tokens.
    - If session resolution fails, use the callback's cost line. If both are unavailable, report
      `cost unavailable` rather than estimating it.
-3. Verify the pane still belongs to the supplied workspace and tab:
+4. Verify the pane still belongs to the supplied workspace and tab:
 
    ```sh
    herdr pane get "<child-pane-id>"
    ```
 
-4. Shut down the review agent and pane:
+5. Shut down the review agent and pane:
 
    ```sh
    herdr pane close "<child-pane-id>"
@@ -164,6 +174,7 @@ guess from a positional pane ID.
   rerun it.
 - Always require the child to report through `/backtoparent`.
 - Every completed review callback must include the output of `scripts/session-cost.py`.
+- Every completed review child must be recorded with `scripts/record-review-cost.py` before its pane closes.
 - Every user-facing review summary must show token and dollar cost; multi-review summaries must also
   show aggregate cost.
 - A completed review must ask the parent to shut down its agent and pane.
