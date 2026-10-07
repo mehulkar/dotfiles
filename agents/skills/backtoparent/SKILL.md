@@ -17,21 +17,7 @@ send a concise summary of the child's result, current status, or blocker.
 A PM-launched research child may end its completed report with the exact cleanup request supplied in
 its initial prompt. It must remain idle for follow-up questions and must not close its own pane.
 
-PR ownership callbacks are control-plane messages for orchestrators. Send one immediately whenever
-this child starts managing a PR, whether it opened the PR or was assigned an existing one:
-
-```text
-PR ownership started: https://github.com/OWNER/REPO/pull/123
-```
-
-If it stops owning an unmerged PR, send:
-
-```text
-PR ownership ended: https://github.com/OWNER/REPO/pull/123
-```
-
-Use full canonical PR URLs. These callbacks remain required even when ordinary progress/blocker
-reporting is disabled.
+Do not send PR ownership started/ended messages; parents read PR ownership from the EM registry.
 
 ## Recipe
 
@@ -86,7 +72,6 @@ another target. Report locally that the parent could not be reached.
 - Use the exact parent pane and workspace IDs from the initial prompt.
 - Use the shared safe-herdr-message helper; it verifies the parent workspace and waits for clear input.
 - Send one concise, self-contained message.
-- Send PR ownership started/ended callbacks immediately with full canonical URLs. They are control-plane metadata, not progress updates.
 - Use `herdr agent prompt`; do not write raw terminal input.
 - Never request or suggest pane cleanup unless the initial PM research prompt explicitly supplied the
   cleanup-request handshake. In that case, include the exact requested line and remain idle for follow-ups.
