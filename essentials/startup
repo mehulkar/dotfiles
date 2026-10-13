@@ -1,6 +1,27 @@
 #!/usr/bin/env bash
 
-command -v starship &>/dev/null && eval "$(starship init zsh)"
+# Cache generated initialization, refreshing when the Starship binary changes.
+if (( ${+commands[starship]} )); then
+  () {
+    local binary=$commands[starship]
+    local cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/starship-init.zsh"
+    local identity="# Starship init: $binary ${binary:A}" cached_identity
+    [[ ! -r $cache ]] || IFS= read -r cached_identity < "$cache"
+    if [[ $cached_identity != $identity || $binary -nt $cache ]]; then
+      local generated="${cache:h}/_tmp/starship-init.$$.zsh"
+      if { [[ -d ${generated:h} ]] || command mkdir -p "${generated:h}"; } &&
+         (umask 077; { print -r -- "$identity"; command "$binary" init zsh --print-full-init; } > "$generated") &&
+         command mv -f "$generated" "$cache"; then
+        source "$cache"
+      else
+        command rm -f "$generated"
+        eval "$(command "$binary" init zsh)"
+      fi
+    else
+      source "$cache"
+    fi
+  }
+fi
 # Note: ~/.env is sourced from ~/.zshenv so non-interactive shells get it too.
 source $HOME/.pythonstuff
 source $HOME/.path
