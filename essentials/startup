@@ -6,6 +6,77 @@ source $HOME/.pythonstuff
 source $HOME/.path
 source $HOME/.aliases
 
+# Initialize fnm only when Node tooling is first used. State is shell-local:
+# a child shell must create its own multishell rather than mutate its parent's.
+if [[ -n ${ZSH_VERSION:-} ]]; then
+  _fnm_init_env() {
+    [[ ${_fnm_env_ready:-0} == 1 ]] && return 0
+    local init
+    init="$(command fnm env --shell zsh)" || return
+    eval "$init" || return
+    _fnm_env_ready=1
+  }
+
+  _fnm_use_here() {
+    if [[ -f .node-version || -f .nvmrc || -f package.json ]]; then
+      command fnm use --silent-if-unchanged
+    else
+      command fnm use --silent-if-unchanged default
+    fi
+  }
+
+  _ensure_fnm() {
+    [[ ${_fnm_ready:-0} == 1 ]] && return 0
+    _fnm_init_env || return
+    _fnm_use_here || return
+    _fnm_ready=1
+  }
+
+  _fnm_chpwd() {
+    [[ ${_fnm_env_ready:-0} == 1 ]] || return 0
+    if [[ -f .node-version || -f .nvmrc || -f package.json ]]; then
+      _fnm_ready=0
+      _fnm_use_here || return
+      _fnm_ready=1
+    fi
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook chpwd _fnm_chpwd
+
+  # Preserve the existing Socket Firewall wrappers, including across reloads.
+  if (( ${+functions[npm]} && ! ${+functions[_fnm_original_npm]} )); then
+    functions[_fnm_original_npm]="$functions[npm]"
+  fi
+  if (( ${+functions[pnpm]} && ! ${+functions[_fnm_original_pnpm]} )); then
+    functions[_fnm_original_pnpm]="$functions[pnpm]"
+  fi
+  node() { _ensure_fnm || return; command node "$@"; }
+  npx() { _ensure_fnm || return; command npx "$@"; }
+  corepack() { _ensure_fnm || return; command corepack "$@"; }
+  npm() {
+    _ensure_fnm || return
+    if (( ${+functions[_fnm_original_npm]} )); then
+      _fnm_original_npm "$@"
+    else
+      command npm "$@"
+    fi
+  }
+  pnpm() {
+    _ensure_fnm || return
+    if (( ${+functions[_fnm_original_pnpm]} )); then
+      _fnm_original_pnpm "$@"
+    else
+      command pnpm "$@"
+    fi
+  }
+  fnm() {
+    _fnm_init_env || return
+    command fnm "$@" || return
+    [[ ${1:-} != use ]] || _fnm_ready=1
+    return 0
+  }
+fi
+
 if [ -f "$HOME/.secret" ]; then
   source "$HOME/.secret"
 fi

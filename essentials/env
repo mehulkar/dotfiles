@@ -28,7 +28,16 @@ export LESS='-XF'
 export HISTSIZE=9999999999     # increase hist size to a lot
 export HISTTIMEFORMAT="%d/%m/%y %T "
 
-eval "$(fnm env --use-on-cd)"
+case $- in
+  *i*)
+    # Interactive fnm setup is deferred to ~/.startup. Keep a default Node
+    # available for shebangs and commands that bypass shell functions.
+    if [ -z "${FNM_MULTISHELL_PATH:-}" ] || [ ! -d "$FNM_MULTISHELL_PATH/bin" ]; then
+      export PATH="${FNM_DIR:-$HOME/.local/share/fnm}/aliases/default/bin:$PATH"
+    fi
+    ;;
+  *) eval "$(fnm env --use-on-cd)" ;;
+esac
 
 export PNPM_HOME="/Users/mehulkar/Library/pnpm"
 export PATH="$PNPM_HOME:$PATH"
