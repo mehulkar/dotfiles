@@ -87,7 +87,10 @@ Use this self-contained review prompt with every placeholder replaced:
 > <owner/repo>` and `gh pr view <N> --repo <owner/repo> --json ...` to inspect
 > it. Do a read-only review covering correctness, error handling, security,
 > tests, performance, naming/style, and API or behavior changes. Do not edit
-> files. Produce a one-line summary, file-by-file findings tagged `blocker`,
+> files. If you need the PR's code locally, do not create branches or worktrees:
+> `git -C <repo checkout> fetch origin pull/<N>/head` and read it through `FETCH_HEAD`
+> (`git diff origin/main...FETCH_HEAD`, `git show FETCH_HEAD:<path>`). If you do create
+> a branch or worktree anyway, delete it before reporting. Produce a one-line summary, file-by-file findings tagged `blocker`,
 > `major`, or `nit`, and a merge recommendation of approve, request changes, or
 > comment.
 >
@@ -156,6 +159,23 @@ When the callback arrives:
 
 Closing the pane terminates the interactive review agent. A review tab closes on its own when its last
 pane closes. Do not close the parent pane.
+
+6. Delete what the review left behind in the PR's repository checkout
+   (`~/dev/vercel/vercel-core/<repo>`): local branches named for this PR (`pr-<N>`, `pr-<N>-review`,
+   `pr-<N>-*`) and any worktree a reviewer created for it. These are only copies of the PR head, so
+   nothing is lost. Skip a branch that is checked out in a worktree you did not just create, and never
+   touch the PR's real head branch.
+
+   ```sh
+   REPO=~/dev/vercel/vercel-core/<repo>
+   for wt in $(git -C "$REPO" worktree list --porcelain | awk '/^worktree /{print $2}' | grep -E "pr-<N>(-|$)"); do
+     bash ~/dev/vercel/vercel-core/.agents/skills/wt-delete/delete-worktree.sh "$wt"
+   done
+   git -C "$REPO" for-each-ref --format='%(refname:short)' "refs/heads/pr-<N>" "refs/heads/pr-<N>-*" |
+     xargs -r -n1 git -C "$REPO" branch -D
+   ```
+
+   For a `--panel` or `--models` run, do this once, after the last callback.
 
 If IDs changed because another pane or tab closed, list panes only in the
 supplied child workspace and match the stable agent/session identity. Never
