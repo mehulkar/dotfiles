@@ -1,0 +1,68 @@
+#!/usr/bin/env zsh
+
+# Discover the Git directory on cd, then read only HEAD for subsequent prompts.
+_prompt_find_git_dir() {
+  local dir=${PWD:A} pointer
+  typeset -g _prompt_git_pwd=$PWD _prompt_git_root='' _prompt_git_dir=''
+  typeset -g _prompt_git_env_dir=${GIT_DIR:-}
+  if [[ -n ${GIT_DIR:-} ]]; then
+    _prompt_git_dir=${GIT_DIR:A}
+    return 0
+  fi
+  while true; do
+    if [[ -d "$dir/.git" ]]; then
+      _prompt_git_root=$dir
+      _prompt_git_dir="$dir/.git"
+      return 0
+    elif [[ -f "$dir/.git" ]]; then
+      _prompt_git_root=$dir
+      if IFS= read -r pointer 2>/dev/null < "$dir/.git" && [[ $pointer == 'gitdir: '* ]]; then
+        pointer=${pointer#gitdir: }
+        [[ $pointer == /* ]] || pointer="$dir/$pointer"
+        _prompt_git_dir=${pointer:A}
+      fi
+      return 0
+    elif [[ -f "$dir/HEAD" && -d "$dir/objects" && -d "$dir/refs" ]]; then
+      _prompt_git_root=$dir
+      _prompt_git_dir=$dir
+      return 0
+    fi
+    [[ $dir != / ]] || return 0
+    dir=${dir:h}
+  done
+}
+
+_prompt_update() {
+  local head='' branch=''
+  # Retry outside repositories so `git init` also works without changing dirs.
+  if [[ ${_prompt_git_pwd:-} != $PWD || ${_prompt_git_env_dir:-} != ${GIT_DIR:-} ||
+        -z ${_prompt_git_dir:-} ||
+        ! -r "$_prompt_git_dir/HEAD" ||
+        ( ${_prompt_git_root:-} != ${PWD:A} && -e "$PWD/.git" ) ]]; then
+    _prompt_find_git_dir
+  fi
+  if [[ -n $_prompt_git_dir ]] && IFS= read -r head 2>/dev/null < "$_prompt_git_dir/HEAD"; then
+    if [[ $head == 'ref: refs/heads/'* ]]; then
+      branch=${head#ref: refs/heads/}
+    elif [[ ${#head} -ge 7 && $head != *[!0-9a-f]* ]]; then
+      branch="${head[1,8]} (detached)"
+    fi
+  fi
+  # Branch names are data, never prompt directives or executable substitutions.
+  branch=${(V)branch}
+  branch=${branch//\%/%%}
+  [[ -z $branch ]] || branch=" %F{magenta}${branch}%f"
+  PROMPT='%F{blue}%3~%f'"$branch"$'\n''%(?.%F{green}.%F{red})❯%f '
+}
+
+autoload -Uz add-zsh-hook
+# Stop the old hooks when reloading a shell that previously loaded Starship.
+add-zsh-hook -d precmd prompt_starship_precmd
+add-zsh-hook -d preexec prompt_starship_preexec
+unsetopt prompt_subst
+RPROMPT=''
+PROMPT2='%_> '
+add-zsh-hook chpwd _prompt_find_git_dir
+add-zsh-hook precmd _prompt_update
+_prompt_find_git_dir
+_prompt_update

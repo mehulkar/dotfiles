@@ -80,13 +80,7 @@ if [ -f "$HOME/.secret" ]; then
   source "$HOME/.secret"
 fi
 
-# Native prompt: no subprocesses or repository scans.
+# Resolve this file's symlink so the native prompt works without reinstalling.
 if [[ -n ${ZSH_VERSION:-} ]]; then
-  # Also stop the old hooks when reloading a shell that already loaded Starship.
-  add-zsh-hook -d precmd prompt_starship_precmd
-  add-zsh-hook -d preexec prompt_starship_preexec
-  unsetopt prompt_subst
-  PROMPT='%F{blue}%3~%f'$'\n''%(?.%F{green}.%F{red})❯%f '
-  RPROMPT=''
-  PROMPT2='%_> '
+  source "${${(%):-%x}:A:h}/zsh-prompt"
 fi
