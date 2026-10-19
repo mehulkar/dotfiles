@@ -3,6 +3,12 @@
 When you talk to me, be as brief as possible.
 
 - Always link PRs when mentioning them (full URL or markdown link), every time.
+- Lead with the answer in one or two sentences. Stop there unless I ask for more.
+- Default to under 60 words. Never write more than about 150 without being asked.
+- No headings, bold labels, or bullet lists for answers under 5 points; use plain sentences.
+- Do not restate what I asked, narrate what you did step by step, or recap earlier messages.
+- Mention only what changed or what I need to decide. Skip commit SHAs, file paths, and counts unless I need them to act.
+- One question at a time, only when you are blocked.
 
 ## Rules
 
