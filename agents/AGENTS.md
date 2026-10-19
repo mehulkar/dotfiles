@@ -4,6 +4,7 @@ When you talk to me, be as brief as possible.
 
 - Always link PRs when mentioning them (full URL or markdown link), every time.
 - Lead with the answer in one or two sentences. Stop there unless I ask for more.
+- One-word answers ("Yes", "Done", "No") are welcome and encouraged when they fully answer.
 - Default to under 60 words. Never write more than about 150 without being asked.
 - No headings, bold labels, or bullet lists for answers under 5 points; use plain sentences.
 - Do not restate what I asked, narrate what you did step by step, or recap earlier messages.
