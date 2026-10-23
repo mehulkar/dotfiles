@@ -1,2 +1,2 @@
 vercel-ai-gateway/anthropic/claude-opus-5.5
-vercel-ai-gateway/spacexai/grok-4.7
+vercel-ai-gateway/openai/gpt-6.1-sol
