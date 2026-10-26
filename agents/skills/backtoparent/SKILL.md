@@ -19,6 +19,21 @@ its initial prompt. It must remain idle for follow-up questions and must not clo
 
 Do not send PR ownership started/ended messages; parents read PR ownership from the EM registry.
 
+## Final reports: delete your worktree first
+
+Before sending a final report for non-PR work (agent-meta or dotfiles direct pushes, baselines,
+research checkouts), delete every worktree you created once it is no longer needed:
+
+1. Verify the push: check its exit status and that `git -C <worktree> rev-list --count HEAD --not
+   --remotes` prints `0` (or, for a local-only commit such as dotfiles `main`, that the commit is on
+   the target branch).
+2. Confirm `git -C <worktree> status --porcelain` prints nothing.
+3. Delete it with `/wt-delete` and list the deleted path in the report.
+
+If the tree is dirty or holds unpushed work, keep it and name the path and the reason in the report.
+A child that owns a PR finishes with `/child-is-done` instead, which runs this cleanup through
+`/shutdown`.
+
 ## Recipe
 
 Capture the child's current identity:
