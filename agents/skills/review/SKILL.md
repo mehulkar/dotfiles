@@ -8,7 +8,7 @@ description: Run a PR code review through /newtask in capped "reviews" tabs of t
 Invocation:
 
 ```text
-/review [--panel | --model <provider/model> | --models <model-a,model-b,...>] <PR URL, owner/repo#N, or #N>
+/review [--panel | --model <provider/model> | --models <model-a,model-b,...>] [--instructions <path-to-markdown-file>] <PR URL, owner/repo#N, or #N>
 ```
 
 `--panel` is the standard multi-model review. It means `--models` with the exact model IDs listed one per
@@ -21,6 +21,9 @@ substitute the default model. If `--models` is supplied, split its comma-separat
 launch one review child per model. This is one `/review` orchestration even though it fans out to several
 children. Never invoke `/review` again for that PR just to add another model. Every review child reports
 its findings with `/backtoparent`. The invoking agent aggregates callbacks and closes each child pane.
+
+If `--instructions <path>` is supplied, remove it from the PR arguments, read the markdown file, and
+append its full contents to every child's review prompt (see section 3).
 
 ## 1. Capture and refresh the parent identity
 
@@ -77,8 +80,11 @@ Invoke `/newtask` once per review child, passing one allocated pane each:
 /newtask [--model <REVIEW_MODEL>] --workspace <PARENT_WORKSPACE_ID> --tab <SLOT_TAB_ID> --pane <SLOT_PANE_ID> <REVIEW PROMPT>
 ```
 
-Name each child `review-<owner>-<repo>-<N>-<model-slug>` so concurrent reviewers are distinguishable.
-Without a model, use `review-<owner>-<repo>-<N>`. Do not create a new workspace, use `herdr agent start`
+Name each child `rv-<repo>-<N>-<short-model>` so concurrent reviewers are distinguishable, where
+`<short-model>` is a brief model tag (e.g. `opus`, `gpt`, `kimi`). Without a model, use `rv-<repo>-<N>`.
+Herdr agent names are capped at 32 characters and allow only `[a-z0-9_-]` (no dots), so never include
+the owner, full provider path, or version numbers; truncate `<repo>` if the name would still exceed 32.
+Do not create a new workspace, use `herdr agent start`
 directly, or monitor children.
 
 Use this self-contained review prompt with every placeholder replaced:
@@ -88,11 +94,19 @@ Use this self-contained review prompt with every placeholder replaced:
 > it. Do a read-only review covering correctness, error handling, security,
 > tests, performance, naming/style, and API or behavior changes. Do not edit
 > files. If you need the PR's code locally, do not create branches or worktrees:
-> `git -C <repo checkout> fetch origin pull/<N>/head` and read it through `FETCH_HEAD`
-> (`git diff origin/main...FETCH_HEAD`, `git show FETCH_HEAD:<path>`). If you do create
+> `git -C <repo checkout> fetch origin +pull/<N>/head:refs/review/pr-<N>-<model-slug>` (or pin the
+> head SHA from `gh pr view <N> --json headRefOid`) and read it through that ref, never `FETCH_HEAD`,
+> which concurrent reviewers overwrite (`git diff origin/main...<ref>`, `git show <ref>:<path>`). If you do create
 > a branch or worktree anyway, delete it before reporting. Produce a one-line summary, file-by-file findings tagged `blocker`,
 > `major`, or `nit`, and a merge recommendation of approve, request changes, or
 > comment.
+>
+> (Only with `--instructions`) Additional review instructions (required):
+>
+> <full contents of the instructions file, verbatim>
+>
+> Include a dedicated "Additional review instructions" section in your report that answers each of
+> these instructions.
 >
 > When the review is finished, first run:
 >
@@ -161,7 +175,7 @@ Closing the pane terminates the interactive review agent. A review tab closes on
 pane closes. Do not close the parent pane.
 
 6. Delete what the review left behind in the PR's repository checkout
-   (`~/dev/vercel/vercel-core/<repo>`): local branches named for this PR (`pr-<N>`, `pr-<N>-review`,
+   (`~/dev/vercel/vercel-core/<repo>`): local branches and `refs/review/pr-<N>-*` refs named for this PR (`pr-<N>`, `pr-<N>-review`,
    `pr-<N>-*`) and any worktree a reviewer created for it. These are only copies of the PR head, so
    nothing is lost. Skip a branch that is checked out in a worktree you did not just create, and never
    touch the PR's real head branch.
@@ -173,6 +187,8 @@ pane closes. Do not close the parent pane.
    done
    git -C "$REPO" for-each-ref --format='%(refname:short)' "refs/heads/pr-<N>" "refs/heads/pr-<N>-*" |
      xargs -r -n1 git -C "$REPO" branch -D
+   git -C "$REPO" for-each-ref --format='%(refname)' "refs/review/pr-<N>-*" |
+     xargs -r -n1 git -C "$REPO" update-ref -d
    ```
 
    For a `--panel` or `--models` run, do this once, after the last callback.
@@ -193,6 +209,9 @@ guess from a positional pane ID.
 - Treat one `--panel` or `--models` invocation as the sole `/review` orchestration for that PR; do not
   rerun it.
 - Always require the child to report through `/backtoparent`.
+- With `--instructions`, read the file at invocation time and append its full contents under
+  "Additional review instructions (required)" in every child's prompt (including `--panel`/`--models`);
+  each child's report must include a dedicated section answering them. Fail if the file is unreadable.
 - Every completed review callback must include the output of `scripts/session-cost.py`.
 - Every completed review child must be recorded with `scripts/record-review-cost.py` before its pane closes.
 - Every user-facing review summary must show token and dollar cost; multi-review summaries must also
@@ -200,4 +219,4 @@ guess from a positional pane ID.
 - A completed review must ask the parent to shut down its agent and pane.
 - Do not poll, wait for, or read the child pane after launching it.
 - Target cleanup by the identity supplied by `/backtoparent`, not by an
-  ambiguous `review-*` name.
+  ambiguous `rv-*` name.

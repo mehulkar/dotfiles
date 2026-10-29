@@ -6,7 +6,7 @@
   "packages": [
     "npm:pi-schedule-prompt"
   ],
-  "defaultThinkingLevel": "high",
+  "defaultThinkingLevel": "medium",
   "hideThinkingBlock": false,
   "defaultTools": [
     "-codemode"
