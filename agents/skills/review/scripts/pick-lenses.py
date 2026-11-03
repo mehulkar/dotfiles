@@ -2,23 +2,28 @@
 """Pick /review lenses for a PR.
 
 Usage:
-  pick-lenses.py --repo owner/name --pr N [--lens slug ...] [--max 2]
+  pick-lenses.py --repo owner/name --pr N [--lens slug ...] [--max 2] [--format json|prompt]
 
 Reads lenses/index.json next to this skill. Forced lenses (--lens) are always
 included. Auto-picked lenses score on repo weight, changed-path/title keyword
 hits, and whether the person is a requested or past reviewer. The PR author is
-never auto-picked. Prints JSON: {"lenses": [{"slug", "name", "path", "reason"}]}.
+never auto-picked. --format json (default) prints
+{"lenses": [{"slug", "name", "area", "path", "reason"}]}. --format prompt prints the
+review-guidance block for a child prompt: themes.md verbatim plus one lens pointer per pick.
 Missing lens directory or index yields an empty list, not an error.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parent.parent
+SKILL_DIR = Path(os.path.abspath(__file__)).parent.parent
 LENS_DIR = SKILL_DIR / "lenses"
 THRESHOLD = 3
 REVIEWER_BONUS = 10
@@ -46,11 +51,12 @@ def main() -> int:
     ap.add_argument("--pr", required=True)
     ap.add_argument("--lens", action="append", default=[])
     ap.add_argument("--max", type=int, default=2, help="max auto-picked lenses")
+    ap.add_argument("--format", choices=["json", "prompt"], default="json")
     args = ap.parse_args()
 
     index_file = LENS_DIR / "index.json"
     if not index_file.exists():
-        print(json.dumps({"lenses": [], "note": f"no lens index at {index_file}"}))
+        emit([], args.format, f"no lens index at {index_file}")
         return 0
     index = {k: v for k, v in json.loads(index_file.read_text()).items() if not k.startswith("_")}
 
@@ -105,9 +111,39 @@ def main() -> int:
 
     for p in picked:
         p["name"] = index[p["slug"]]["name"]
+        p["area"] = index[p["slug"]].get("area", "their areas")
         p["path"] = str(LENS_DIR / f"{p['slug']}.md")
-    print(json.dumps({"lenses": picked}, indent=2))
+    emit(picked, args.format)
     return 0
+
+
+def emit(picked: list[dict], fmt: str, note: str | None = None) -> None:
+    if fmt == "json":
+        out = {"lenses": picked}
+        if note:
+            out["note"] = note
+        print(json.dumps(out, indent=2))
+        return
+    lines = [(SKILL_DIR / "themes.md").read_text().rstrip(), ""]
+    if picked:
+        lines.append("### Reviewer lenses")
+        lines.append("")
+        for p in picked:
+            lines.append(
+                f"- For deeper context on how {p['name']} reviews {p['area']}, read "
+                f"`{p['path']}` ({p['reason']})."
+            )
+        lines += [
+            "",
+            "Read each lens before reviewing and do an extra pass through its focus areas and",
+            "checklist, using its severity calibration and voice for the findings it raises. Open a",
+            "lens's evidence directory only when a finding needs provenance. Lenses are evidence-based",
+            "approximations: never write as the person or imply they reviewed the PR. Tag lens-driven",
+            "findings `(lens: <slug>)`.",
+        ]
+    names = ", ".join(p["slug"] for p in picked) or "none"
+    lines += ["", f"Start your report with `Lenses applied: {names}`."]
+    print("\n".join(lines))
 
 
 if __name__ == "__main__":
