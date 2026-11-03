@@ -1,6 +1,6 @@
 ---
 name: review
-description: Run a PR code review through /newtask in capped "reviews" tabs of the current Herdr workspace. The child reports findings plus token and dollar cost with /backtoparent; the parent includes cost in its summary and cleans up the pane.
+description: Run a private PR code review through /newtask in capped "reviews" tabs of the current Herdr workspace, applying shared review themes plus per-person reviewer lenses (auto-picked by repo, area, and reviewers, or forced with --lens <person>, e.g. "review like Andrew" is --lens barba). The child reports findings plus token and dollar cost with /backtoparent; the parent includes cost in its summary and cleans up the pane. Never posts, approves, or requests changes.
 ---
 
 # review: PR review in a Herdr pane
@@ -8,8 +8,12 @@ description: Run a PR code review through /newtask in capped "reviews" tabs of t
 Invocation:
 
 ```text
-/review [--panel | --model <provider/model> | --models <model-a,model-b,...>] [--instructions <path-to-markdown-file>] <PR URL, owner/repo#N, or #N>
+/review [--panel | --model <provider/model> | --models <model-a,model-b,...>] [--lens <person>]... [--no-lens] [--instructions <path-to-markdown-file>] <PR URL, owner/repo#N, or #N>
 ```
+
+Reviews are private. Neither the parent nor any child ever posts GitHub comments, submits a review,
+approves, requests changes, merges, or pushes, even when asked to "leave a review". Findings go to
+the user only.
 
 `--panel` is the standard multi-model review. It means `--models` with the exact model IDs listed one per
 line in `/Users/mehulkar/.agents/skills/review/panel-models.txt`. That file is the single source of truth
@@ -24,6 +28,23 @@ its findings with `/backtoparent`. The invoking agent aggregates callbacks and c
 
 If `--instructions <path>` is supplied, remove it from the PR arguments, read the markdown file, and
 append its full contents to every child's review prompt (see section 3).
+
+### Themes and lenses
+
+Every child reads `/Users/mehulkar/.agents/skills/review/themes.md`, the shared review themes.
+On top of that, `lenses/<person>.md` files carry one reviewer's distinct priorities, calibration,
+and voice, with raw GitHub/Slack evidence under `lenses/<person>/`. `lenses/` is a symlink into the
+internal agent-meta repo (`review-lenses/`); never copy lens content into this public repo. Lenses:
+`barba` (Andrew Barba), `binshtok` (Matthew Binshtok), `gengelbach` (Jay Gengelbach), `gowrie`
+(Casey Gowrie), `jarneson` (Jeffrey Arneson), `matheus` (Matheus Fernandes), `mehul` (Mehul Kar).
+"Review like <first name>" means `--lens <slug>`.
+
+- `--lens <person>` (repeatable) forces those lenses, plus up to 2 auto-picked ones.
+- `--no-lens` skips auto-picking; only forced lenses apply.
+- Otherwise pick with `scripts/pick-lenses.py` (section 2). It scores repo, changed-path and title
+  areas, and requested/past reviewers; the PR author is never auto-picked. Zero lenses is fine.
+
+Use the same lens set for every child of one orchestration.
 
 ## 1. Capture and refresh the parent identity
 
@@ -59,7 +80,13 @@ an omitted repository from context, then fetch metadata:
 
 ```sh
 gh pr view <N> --repo <owner/repo> --json repository,number,title,headRefName
+python3 /Users/mehulkar/.agents/skills/review/scripts/pick-lenses.py --repo <owner/repo> --pr <N> \
+  [--lens <person>]... [--max 0 if --no-lens]
+# {"lenses": [{"slug", "name", "path", "reason"}, ...]}
 ```
+
+If the lens directory is missing (dotfiles cloned without agent-meta), the picker returns no lenses;
+proceed with the shared themes only. Fail on an unknown `--lens` slug.
 
 ## 3. Allocate review panes, then launch with /newtask
 
@@ -93,7 +120,22 @@ Use this self-contained review prompt with every placeholder replaced:
 > <owner/repo>` and `gh pr view <N> --repo <owner/repo> --json ...` to inspect
 > it. Do a read-only review covering correctness, error handling, security,
 > tests, performance, naming/style, and API or behavior changes. Do not edit
-> files. If you need the PR's code locally, do not create branches or worktrees:
+> files. The review is private: never post GitHub comments, submit a review, approve, request
+> changes, merge, or push; report only through `/backtoparent`.
+>
+> First read the shared review themes at `/Users/mehulkar/.agents/skills/review/themes.md` and
+> apply them throughout.
+>
+> (Only when lenses were picked) Then read these reviewer lens files and do an extra pass through
+> each lens's focus areas and checklist, using its severity calibration and voice for comments
+> that lens raises:
+>
+> - `<lens path>`: <name>, <reason>
+>
+> Open a lens's evidence directory only when a finding needs provenance. Lenses are evidence-based
+> approximations: never write as the person or imply they reviewed the PR. Tag a finding with
+> `(lens: <slug>)` when it came from a lens rather than the shared themes, and start the report with
+> a `Lenses applied:` line (`none` if empty). If you need the PR's code locally, do not create branches or worktrees:
 > `git -C <repo checkout> fetch origin +pull/<N>/head:refs/review/pr-<N>-<model-slug>` (or pin the
 > head SHA from `gh pr view <N> --json headRefOid`) and read it through that ref, never `FETCH_HEAD`,
 > which concurrent reviewers overwrite (`git diff origin/main...<ref>`, `git show <ref>:<path>`). If you do create
@@ -152,7 +194,7 @@ When the callback arrives:
    It appends PR URL, PR author, title, model, tokens, and dollars to
    `~/.config/herdr/review-costs.jsonl`. Summaries: `record-review-cost.py --summary --by pr|author|model|day`.
    Never write review costs, findings, or model names into the PR body.
-3. Relay the review findings to the user with the recomputed `Review cost:` line. This post-callback
+3. Relay the review findings and the `Lenses applied:` line to the user with the recomputed `Review cost:` line. This post-callback
    value supersedes the cost line embedded by the child.
    - For one review, show that review's token total, token-category breakdown, and dollar cost.
    - When summarizing multiple reviewer callbacks, show each review's cost and a final aggregate row
@@ -212,6 +254,10 @@ guess from a positional pane ID.
 - With `--instructions`, read the file at invocation time and append its full contents under
   "Additional review instructions (required)" in every child's prompt (including `--panel`/`--models`);
   each child's report must include a dedicated section answering them. Fail if the file is unreadable.
+- Reviews stay private: never post, comment, approve, request changes, merge, or push for the PR.
+- Every child prompt points at `themes.md` and the selected `lenses/<person>.md` paths; select lenses
+  once per orchestration with `scripts/pick-lenses.py` (or `--lens`), never by guesswork.
+- Keep lens content in agent-meta `review-lenses/` (internal); this skill only links to it.
 - Every completed review callback must include the output of `scripts/session-cost.py`.
 - Every completed review child must be recorded with `scripts/record-review-cost.py` before its pane closes.
 - Every user-facing review summary must show token and dollar cost; multi-review summaries must also
