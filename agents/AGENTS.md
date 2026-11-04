@@ -2,7 +2,7 @@
 
 When you talk to me, be as brief as possible.
 
-- Always link PRs when mentioning them (full URL or markdown link), every time.
+- Always link PRs when mentioning them, every time, as a markdown link with the short name as the text: `[api#104997](https://github.com/vercel/api/pull/104997)` (repo name without the `vercel/` owner; keep the owner for other orgs). Never write a bare PR URL in a message to me. Bare URLs are fine only in PR bodies, commits, and messages to other agents.
 - Lead with the answer in one or two sentences. Stop there unless I ask for more.
 - One-word answers ("Yes", "Done", "No") are welcome and encouraged when they fully answer.
 - Default to under 60 words. Never write more than about 150 without being asked.
