@@ -81,7 +81,7 @@ EOF
 
 - If the title hasn't changed, omit `--title`.
 - If the body hasn't changed, skip the call and tell the user there was nothing to update.
-- After applying, surface the PR URL so the user can click through and verify.
+- After applying, link the PR as `[repo#N](url)` (never a bare URL) so the user can click through and verify.
 
 ## Don't
 
