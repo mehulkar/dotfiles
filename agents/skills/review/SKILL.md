@@ -80,10 +80,11 @@ tab creation, `/newtask`, and the child callback prompt.
 ## 2. Resolve the PR
 
 The arguments identify the PR as a URL, `owner/repo#N`, or `#N`/`N`. Resolve
-an omitted repository from context, then fetch metadata:
+an omitted repository from context, then read metadata from EM's cache (title, head SHA, branch;
+no GitHub call when EM tracks the PR):
 
 ```sh
-gh pr view <N> --repo <owner/repo> --json repository,number,title,headRefName
+python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/em/scripts/pr_state.py <owner/repo>#<N> --json
 python3 /Users/mehulkar/.agents/skills/review/scripts/pick-lenses.py --repo <owner/repo> --pr <N> \
   [--lens <person>]... [--max 0 if --no-lens] --format prompt
 ```
@@ -120,14 +121,15 @@ directly, or monitor children.
 
 Use this self-contained review prompt with every placeholder replaced:
 
-> Review PR `<owner/repo>#<N>`, "<title>". Run `gh pr diff <N> --repo
-> <owner/repo>` and `gh pr view <N> --repo <owner/repo> --json ...` to inspect
-> it. Do a read-only review covering correctness, error handling, security,
+> Review PR `<owner/repo>#<N>`, "<title>", head `<headRefOid>`. Run `gh pr diff <N> --repo
+> <owner/repo>` to inspect it, and `python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/em/scripts/pr_state.py <owner/repo>#<N> --checks --reviews --comments` for
+> its state, checks, and review comments (EM's cache; never `gh pr view` or `gh pr checks`, which spend
+> Mehul's GitHub quota). Do a read-only review covering correctness, error handling, security,
 > tests, performance, naming/style, and API or behavior changes. Do not edit
 > files. The review is private: never post GitHub comments, submit a review, approve, request
 > changes, merge, or push; report only through `/backtoparent`. If you need the PR's code locally, do not create branches or worktrees:
 > `git -C <repo checkout> fetch origin +pull/<N>/head:refs/review/pr-<N>-<model-slug>` (or pin the
-> head SHA from `gh pr view <N> --json headRefOid`) and read it through that ref, never `FETCH_HEAD`,
+> head SHA `<headRefOid>` above) and read it through that ref, never `FETCH_HEAD`,
 > which concurrent reviewers overwrite (`git diff origin/main...<ref>`, `git show <ref>:<path>`). If you do create
 > a branch or worktree anyway, delete it before reporting. Produce a one-line summary, file-by-file findings tagged `blocker`,
 > `major`, or `nit`, and a merge recommendation of approve, request changes, or

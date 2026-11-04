@@ -245,6 +245,11 @@ function claude_stuff() {
   mkdir -p "$HOME/.config/opencode"
   make_symlink "$SCRIPT_DIR/agents/claude-settings.json" "$HOME/.claude/settings.json"
   make_symlink "$SCRIPT_DIR/agents/pi-settings.json" "$HOME/.pi/agent/settings.json"
+  # gh usage counter for Pi agents (MKAR-905): Pi puts ~/.pi/agent/bin first on its bash tool's PATH.
+  if [ -f "$HOME/dev/vercel/vercel-core/agent-meta/skills/em/scripts/gh-shim" ]; then
+    mkdir -p "$HOME/.pi/agent/bin"
+    make_symlink "$HOME/dev/vercel/vercel-core/agent-meta/skills/em/scripts/gh-shim" "$HOME/.pi/agent/bin/gh"
+  fi
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.agents/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
