@@ -10,6 +10,7 @@ When you talk to me, be as brief as possible.
 - Do not restate what I asked, narrate what you did step by step, or recap earlier messages.
 - Mention only what changed or what I need to decide. Skip commit SHAs, file paths, and counts unless I need them to act.
 - One question at a time, only when you are blocked.
+- Never write "still waiting on your call", "still need your decision on X", or similar back-references. If you bring something up again, restate the original question or message in full, so I can answer without scrolling back.
 
 ## Rules
 
