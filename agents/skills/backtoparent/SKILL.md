@@ -21,8 +21,13 @@ Do not send PR ownership started/ended messages; parents read PR ownership from 
 
 ## Final reports: delete your worktree first
 
-Before sending a final report for non-PR work (agent-meta or dotfiles direct pushes, baselines,
-research checkouts), delete every worktree you created once it is no longer needed:
+Research and other read-only tasks never create worktrees or check out branches: they read main
+checkouts or `origin/main` directly (`git -C <repo> fetch origin main`, then
+`git -C <repo> show origin/main:<path>` / `grep <pattern> origin/main` / `log origin/main`) and write
+only under `~/dev/vercel/vercel-core/_projects/` or `_tmp/`, so they have nothing to delete.
+
+Before sending a final report for other non-PR work (dotfiles direct pushes, baselines), delete every
+worktree you created once it is no longer needed:
 
 1. Verify the push: check its exit status and that `git -C <worktree> rev-list --count HEAD --not
    --remotes` prints `0` (or, for a local-only commit such as dotfiles `main`, that the commit is on
