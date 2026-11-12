@@ -39,6 +39,16 @@ If the tree is dirty or holds unpushed work, keep it and name the path and the r
 A child that owns a PR finishes with `/child-is-done` instead, which runs this cleanup through
 `/shutdown`.
 
+## Final reports: record your session cost
+
+Before sending a final report (research done, cleanup requested), record this session in the session-cost
+ledger. It is idempotent; the parent's `session_cost.py close --pane` records the final total when it
+closes this pane:
+
+```sh
+python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/em/scripts/session_cost.py record
+```
+
 ## Recipe
 
 Capture the child's current identity:
@@ -95,7 +105,8 @@ another target. Report locally that the parent could not be reached.
 - Use `herdr agent prompt`; do not write raw terminal input.
 - Never request or suggest pane cleanup unless the initial PM research prompt explicitly supplied the
   cleanup-request handshake. In that case, include the exact requested line and remain idle for follow-ups.
-  Pane lifecycle is always controlled by the parent.
+  Pane lifecycle is always controlled by the parent, which closes Pi panes with `session_cost.py close
+  --pane <pane>` (records the session's cost, then closes).
 - Do not close the parent pane or child pane.
 - Always wait for the parent pane's input to be clear before sending. Do not
   skip this step even if the message is urgent.

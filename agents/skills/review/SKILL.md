@@ -204,10 +204,12 @@ When the callback arrives:
    herdr pane get "<child-pane-id>"
    ```
 
-5. Shut down the review agent and pane:
+5. Shut down the review agent and pane. The helper records the child's session in the session-cost
+   ledger, then closes the pane; never use bare `herdr pane close`:
 
    ```sh
-   herdr pane close "<child-pane-id>"
+   python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/em/scripts/session_cost.py close \
+     --pane "<child-pane-id>" --kind review --pr "<full PR URL>"
    ```
 
 Closing the pane terminates the interactive review agent. A review tab closes on its own when its last
@@ -257,7 +259,8 @@ guess from a positional pane ID.
   child; never pick lenses by guesswork.
 - Keep lens content in agent-meta `review-lenses/` (internal); this skill only links to it.
 - Every completed review callback must include the output of `scripts/session-cost.py`.
-- Every completed review child must be recorded with `scripts/record-review-cost.py` before its pane closes.
+- Every completed review child must be recorded with `scripts/record-review-cost.py` before its pane closes,
+  and closed with `session_cost.py close` (the session-cost ledger, MKAR-959).
 - Every user-facing review summary must show token and dollar cost; multi-review summaries must also
   show aggregate cost.
 - A completed review must ask the parent to shut down its agent and pane.
