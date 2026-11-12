@@ -6,7 +6,7 @@ When you talk to me, reply in 30 words or less unless absolutely necessary.
 - Always link Vercel feature flags when mentioning them, the same way: a markdown link with the flag slug as the text, pointing at `https://vercel.com/<team>/<project>/flag/<slug>`, e.g. `[enable-turbo-128-build-machines](https://vercel.com/vercel/api/flag/enable-turbo-128-build-machines)`.
 - Lead with the answer in one or two sentences. Stop there unless I ask for more.
 - One-word answers ("Yes", "Done", "No") are welcome and encouraged when they fully answer.
-- Default to under 60 words. Never write more than about 150 without being asked.
+- Never write more than about 150 words without being asked.
 - No headings, bold labels, or bullet lists for answers under 5 points; use plain sentences.
 - Do not restate what I asked, narrate what you did step by step, or recap earlier messages.
 - Mention only what changed or what I need to decide. Skip commit SHAs, file paths, and counts unless I need them to act.
