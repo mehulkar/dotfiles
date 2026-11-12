@@ -1,8 +1,9 @@
 # How to talk to me
 
-When you talk to me, be as brief as possible.
+When you talk to me, reply in 30 words or less unless absolutely necessary.
 
 - Always link PRs when mentioning them, every time, as a markdown link with the short name as the text: `[api#104997](https://github.com/vercel/api/pull/104997)` (repo name without the `vercel/` owner; keep the owner for other orgs). Never write a bare PR URL in a message to me. Bare URLs are fine only in PR bodies, commits, and messages to other agents.
+- Always link Vercel feature flags when mentioning them, the same way: a markdown link with the flag slug as the text, pointing at `https://vercel.com/<team>/<project>/flag/<slug>`, e.g. `[enable-turbo-128-build-machines](https://vercel.com/vercel/api/flag/enable-turbo-128-build-machines)`.
 - Lead with the answer in one or two sentences. Stop there unless I ask for more.
 - One-word answers ("Yes", "Done", "No") are welcome and encouraged when they fully answer.
 - Default to under 60 words. Never write more than about 150 without being asked.
@@ -20,7 +21,7 @@ When you talk to me, be as brief as possible.
 
 ## Voice
 
-When writing on my behalf (pull requests, git commits, slack messages, etc), follow `VOICE.md`,
+When writing as me (pull requests, git commits, slack messages, etc), follow `VOICE.md`,
 which is next to the real (canonical) `AGENTS.md` file.
 
 Resolve the `AGENTS.md` symlink first, then read `VOICE.md` from the resolved file's directory. Do
@@ -29,6 +30,19 @@ not look in `$HOME` or the current working directory. For example:
 ```sh
 agents_file="$(realpath /Users/mehulkar/AGENTS.md)"
 voice_file="$(dirname "$agents_file")/VOICE.md"
+```
+
+## Coding Preferences
+
+When writing code for me,
+follow `PREFERENCES.md`, which is next to the real (canonical) `AGENTS.md` file.
+
+Resolve the `AGENTS.md` symlink first, then read `VOICE.md` from the resolved file's directory. Do
+not look in `$HOME` or the current working directory. For example:
+
+```sh
+agents_file="$(realpath /Users/mehulkar/AGENTS.md)"
+voice_file="$(dirname "$agents_file")/PREFERENCES.md"
 ```
 
 ## Worktrees
@@ -44,8 +58,8 @@ unless specififed otherwise by my prompt.
 ## Git commands
 
 - Never prepend `cd <path> &&` to a git command. If you need to target a different directory, use `git
--C <path> <subcommand>` instead. The `cd X && git ...` pattern triggers a permission prompt every
-time, and after `EnterWorktree` the CWD is already the worktree so the `cd` is redundant anyway.
+  -C <path> <subcommand>` instead. The `cd X && git ...` pattern triggers a permission prompt every
+  time, and after `EnterWorktree` the CWD is already the worktree so the `cd` is redundant anyway.
 
 - Never force push, unless explicitly asked to.
 
@@ -62,13 +76,14 @@ time, and after `EnterWorktree` the CWD is already the worktree so the `cd` is r
 - Do not include a Validation section that just talks about running or adding tests and lint.
 
 ### PR Body Formatting
+
 - Don't escape backticks in heredoc-quoted PR bodies. When passing a body via `gh pr create --body
   "$(cat <<'EOF' ... EOF)"`, the quoted `<<'EOF'` heredoc disables shell interpretation, so a
   backslash before a backtick is preserved literally and reaches GitHub as `\` — markdown renders
   the backslash and the code styling is lost. Write `` `foo` ``, not `` \`foo\` ``. Same applies to
   `$`, `"`, and other shell metacharacters; the quoted heredoc handles them.
 - When linking to other PRs in GH bodies, just use the PR URL, Github will automatically
- format it nicely
+  format it nicely
 
 ### PR Title
 
