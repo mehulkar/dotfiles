@@ -250,6 +250,11 @@ function claude_stuff() {
     mkdir -p "$HOME/.pi/agent/bin"
     make_symlink "$HOME/dev/vercel/vercel-core/agent-meta/skills/em/scripts/gh-shim" "$HOME/.pi/agent/bin/gh"
   fi
+  # Board inbox for every Pi agent (MKAR-1025): takes the pane's board messages when a run settles.
+  if [ -f "$HOME/dev/vercel/vercel-core/agent-meta/skills/safe-herdr-message/pi-extension/board-inbox.ts" ]; then
+    mkdir -p "$HOME/.pi/agent/extensions"
+    make_symlink "$HOME/dev/vercel/vercel-core/agent-meta/skills/safe-herdr-message/pi-extension/board-inbox.ts" "$HOME/.pi/agent/extensions/board-inbox.ts"
+  fi
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.agents/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
