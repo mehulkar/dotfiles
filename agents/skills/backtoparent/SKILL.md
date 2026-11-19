@@ -73,9 +73,9 @@ Source Herdr identity:
 <message or final report>
 ```
 
-Before sending, use the shared `safe-herdr-message` helper. It verifies the
-parent workspace and waits for the Pi input area to be clear, so a callback
-cannot garble a draft the parent is typing.
+Send with the shared `safe-herdr-message` helper. It verifies the parent
+workspace and posts to the parent's board inbox without waiting; the parent
+reads it when its run settles, or EM's board relay wakes it if idle.
 
 Send the completed message:
 
@@ -89,8 +89,8 @@ python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/safe-herdr-message
   --workspace "$PARENT_WORKSPACE_ID" \
   --message "$MESSAGE"
 
-# A nonzero exit means the parent pane disappeared, changed workspace, or
-# remained active for two minutes. Do not bypass the helper with raw input.
+# Exit 0 posted, 4 queued in the local outbox (board down; do not resend),
+# 2 the parent pane is gone or changed workspace. Do not bypass the helper.
 ```
 
 If the parent pane does not exist or its workspace does not match, do not guess
@@ -100,13 +100,11 @@ another target. Report locally that the parent could not be reached.
 
 - Put the child's current pane, tab, workspace, and agent IDs at the beginning of every message.
 - Use the exact parent pane and workspace IDs from the initial prompt.
-- Use the shared safe-herdr-message helper; it verifies the parent workspace and waits for clear input.
+- Use the shared safe-herdr-message helper; it verifies the parent workspace and posts without waiting.
 - Send one concise, self-contained message.
-- Use `herdr agent prompt`; do not write raw terminal input.
+- Do not use `herdr agent prompt` or raw terminal input directly.
 - Never request or suggest pane cleanup unless the initial PM research prompt explicitly supplied the
   cleanup-request handshake. In that case, include the exact requested line and remain idle for follow-ups.
   Pane lifecycle is always controlled by the parent, which closes Pi panes with `session_cost.py close
   --pane <pane>` (records the session's cost, then closes).
 - Do not close the parent pane or child pane.
-- Always wait for the parent pane's input to be clear before sending. Do not
-  skip this step even if the message is urgent.
