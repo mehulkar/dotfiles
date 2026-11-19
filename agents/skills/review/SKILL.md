@@ -38,8 +38,8 @@ full prompt and name to the user. It allocates no panes and launches nothing.
 person lenses (under 300 words). Every child prompt includes it inline. On top of that,
 `lenses/<person>.md` files carry one reviewer's distinct priorities, calibration,
 and voice, with raw GitHub/Slack evidence under `lenses/<person>/`. `lenses/` is a symlink into the
-internal agent-meta directory in mehul-agent
-(`agent-meta/review-lenses/`); never copy lens content into this public repo. Lenses:
+internal mehul-agent repo
+(`mehul-agent/skills/review/lenses/`); never copy lens content into this public repo. Lenses:
 `barba` (Andrew Barba), `binshtok` (Matthew Binshtok), `gengelbach` (Jay Gengelbach), `gowrie`
 (Casey Gowrie), `jarneson` (Jeffrey Arneson), `matheus` (Matheus Fernandes), `mehul` (Mehul Kar).
 "Review like <first name>" means `--lens <slug>`.
@@ -92,7 +92,7 @@ python3 /Users/mehulkar/.agents/skills/review/scripts/pick-lenses.py --repo <own
 
 The output is the review-guidance block for section 3. Drop `--format prompt` to see the picks as
 JSON with their scoring reasons. If the lens directory is missing (dotfiles cloned without
-agent-meta), the picker emits the themes with no lenses; proceed. Fail on an unknown `--lens` slug.
+mehul-agent), the picker emits the themes with no lenses; proceed. Fail on an unknown `--lens` slug.
 
 ## 3. Allocate review panes, then launch with /newtask
 
@@ -258,7 +258,7 @@ guess from a positional pane ID.
 - Every child prompt embeds the `pick-lenses.py --format prompt` output: themes inline plus pointers
   to the selected `lenses/<person>.md` files. Run it once per orchestration and reuse it for every
   child; never pick lenses by guesswork.
-- Keep lens content in agent-meta `review-lenses/` (internal); this skill only links to it.
+- Keep lens content in mehul-agent `skills/review/lenses/` (internal); this skill only links to it.
 - Every completed review callback must include the output of `scripts/session-cost.py`.
 - Every completed review child must be recorded with `scripts/record-review-cost.py` before its pane closes,
   and closed with `session_cost.py close` (the session-cost ledger, MKAR-959).
