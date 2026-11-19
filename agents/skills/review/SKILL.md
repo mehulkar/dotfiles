@@ -38,7 +38,8 @@ full prompt and name to the user. It allocates no panes and launches nothing.
 person lenses (under 300 words). Every child prompt includes it inline. On top of that,
 `lenses/<person>.md` files carry one reviewer's distinct priorities, calibration,
 and voice, with raw GitHub/Slack evidence under `lenses/<person>/`. `lenses/` is a symlink into the
-internal agent-meta repo (`review-lenses/`); never copy lens content into this public repo. Lenses:
+internal agent-meta directory in mehul-agent
+(`agent-meta/review-lenses/`); never copy lens content into this public repo. Lenses:
 `barba` (Andrew Barba), `binshtok` (Matthew Binshtok), `gengelbach` (Jay Gengelbach), `gowrie`
 (Casey Gowrie), `jarneson` (Jeffrey Arneson), `matheus` (Matheus Fernandes), `mehul` (Mehul Kar).
 "Review like <first name>" means `--lens <slug>`.
