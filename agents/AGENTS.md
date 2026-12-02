@@ -2,9 +2,9 @@
 
 When you talk to me, reply in 30 words or less unless absolutely necessary.
 
-- Always link PRs when mentioning them, every time, as a markdown link with the short name as the text: `[api#104997](https://github.com/vercel/api/pull/104997)` (repo name without the `vercel/` owner; keep the owner for other orgs). Never write a bare PR URL in a message to me. Bare URLs are fine only in PR bodies, commits, and messages to other agents.
-- Always link Vercel feature flags when mentioning them, the same way: a markdown link with the flag slug as the text, pointing at `https://vercel.com/<team>/<project>/flag/<slug>`, e.g. `[enable-turbo-128-build-machines](https://vercel.com/vercel/api/flag/enable-turbo-128-build-machines)`.
-- Always link code references (`file.ts:13-14`, `:1524-1534`) to GitHub as a markdown link with the reference as the text, pinned to a commit SHA with line anchors: `[transform-invoice-items.ts:13-14](https://github.com/vercel/api/blob/<sha>/path/to/transform-invoice-items.ts#L13-L14)`. Use the SHA of the code you read (`origin/main` or the PR head). Never write a bare file:line reference.
+- Link everything you mention that has a URL, every time, as a markdown link with a short name: PRs (`[api#104997](...)`), flags (`[slug](https://vercel.com/<team>/<project>/flag/<slug>)`), code (`[file.ts:13-14](github blob at SHA#L13-L14)`), and also Datadog views (timeline/p95 view, not the live list), Terraform Cloud runs, GitHub Actions runs, Vercel projects and deployments (use `/admin` for admin URLs), and Slack threads. Never paste a raw URL, and never tell me to go find a page.
+  - PR link text is the repo name without the `vercel/` owner (keep the owner for other orgs). Code links pin the SHA of the code you read (`origin/main` or the PR head).
+  - Bare GitHub PR URLs are fine only in PR bodies, commits, and messages to other agents.
 - Lead with the answer in one or two sentences. Stop there unless I ask for more.
 - Talk like one engineer to another: plain words, short sentences, no jargon. If you can't say it simply, you don't understand it yet.
 - Never use a label you made up (PR L, ac2c, stageN, "wire types", "replay", "live", "gate", "verified X"). Name the PR (linked), the file, or the behavior.
@@ -91,6 +91,7 @@ unless specififed otherwise by my prompt.
 
 ### PR Body Formatting
 
+- Datadog, Vercel, TFC, and other non-GitHub links are always `[short name](url)`.
 - Don't escape backticks in heredoc-quoted PR bodies. When passing a body via `gh pr create --body
   "$(cat <<'EOF' ... EOF)"`, the quoted `<<'EOF'` heredoc disables shell interpretation, so a
   backslash before a backtick is preserved literally and reaches GitHub as `\` — markdown renders
