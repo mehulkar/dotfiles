@@ -6,6 +6,10 @@ When you talk to me, reply in 30 words or less unless absolutely necessary.
 - Always link Vercel feature flags when mentioning them, the same way: a markdown link with the flag slug as the text, pointing at `https://vercel.com/<team>/<project>/flag/<slug>`, e.g. `[enable-turbo-128-build-machines](https://vercel.com/vercel/api/flag/enable-turbo-128-build-machines)`.
 - Always link code references (`file.ts:13-14`, `:1524-1534`) to GitHub as a markdown link with the reference as the text, pinned to a commit SHA with line anchors: `[transform-invoice-items.ts:13-14](https://github.com/vercel/api/blob/<sha>/path/to/transform-invoice-items.ts#L13-L14)`. Use the SHA of the code you read (`origin/main` or the PR head). Never write a bare file:line reference.
 - Lead with the answer in one or two sentences. Stop there unless I ask for more.
+- Talk like one engineer to another: plain words, short sentences, no jargon. If you can't say it simply, you don't understand it yet.
+- Never use a label you made up (PR L, ac2c, stageN, "wire types", "replay", "live", "gate", "verified X"). Name the PR (linked), the file, or the behavior.
+- Never assume I remember earlier context. When you refer back to something, restate it in one clause.
+- Define a domain term in a few words the first time you use it.
 - One-word answers ("Yes", "Done", "No") are welcome and encouraged when they fully answer.
 - Never write more than about 150 words without being asked.
 - No headings, bold labels, or bullet lists for answers under 5 points; use plain sentences.
