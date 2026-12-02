@@ -1,0 +1,7 @@
+{
+  "bash": {
+    "python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/safe-herdr-message/scripts/send.py *": "allow",
+    "python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/safe-herdr-message/scripts/message_queue.py inbox *": "allow",
+    "python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/safe-herdr-message/scripts/message_queue.py listen *": "allow"
+  }
+}

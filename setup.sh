@@ -234,6 +234,35 @@ function nvim_stuff() {
   make_symlink "$SCRIPT_DIR/essentials/nvim-init.lua" "$HOME/.config/nvim/init.lua"
 }
 
+# fx allow rules for agent-to-agent messaging (MKAR-1152). fx rewrites ~/.fx/settings.json itself
+# (model, login), so a symlink won't hold: write only its "permission" key from agents/fx-permissions.json.
+function fx_permissions() {
+  command -v fx >/dev/null 2>&1 || return 0
+  mkdir -p "$HOME/.fx"
+  local result
+  result=$(python3 - "$SCRIPT_DIR/agents/fx-permissions.json" "$HOME/.fx/settings.json" <<'PY'
+import json, os, sys
+src, dst = sys.argv[1], sys.argv[2]
+want = json.load(open(src))
+settings = json.load(open(dst)) if os.path.exists(dst) else {}
+if settings.get("permission") == want:
+    print("same")
+    sys.exit(0)
+settings["permission"] = want
+tmp = dst + ".tmp"
+with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+    json.dump(settings, f)
+os.replace(tmp, dst)
+print("wrote")
+PY
+)
+  if [ "$result" = "same" ]; then
+    ok "~/.fx/settings.json permission rules"
+  else
+    act "write ~/.fx/settings.json permission rules"
+  fi
+}
+
 function claude_stuff() {
   section "Claude / Agents"
   mkdir -p "$HOME/.claude"
@@ -266,6 +295,7 @@ function claude_stuff() {
     mkdir -p "$HOME/.pi/agent/extensions"
     make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/pi-extensions/reply-lint.ts" "$HOME/.pi/agent/extensions/reply-lint.ts"
   fi
+  fx_permissions
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.agents/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
