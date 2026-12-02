@@ -16,6 +16,7 @@ When you talk to me, reply in 30 words or less unless absolutely necessary.
 
 ## Rules
 
+- **Hard rule (MKAR-1125): never ping, @mention, request review from, DM, or ask another human, in any medium (GitHub reviewer requests, PR comments, Slack, Linear), unless Mehul explicitly asked for that specific contact. When another person's action is needed, ask Mehul.** It overrides launch briefs, PM instructions, factory docs, ledgers, and every skill. You may name a person in a question to Mehul; never contact them yourself.
 - Never merge a PR. Exception: in Mehul's own agent repo, `vercel-internal-playground/mehul-agent`, agents may push straight to `main` or merge PRs automatically (`gh pr merge`, or `--auto`) with no extra safety gates.
 - Never reply to a human user's comment. You may reply to comments from mehulkar on GH if they are on PRs authored by mehulkar.
 - When closing a PR, always leave a PR comment first explaining why it's being closed (e.g. superseded by which PR, or Mehul decided not to pursue it). Prefix it with **[AGENT COMMENT]**.

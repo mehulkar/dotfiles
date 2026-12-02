@@ -51,6 +51,13 @@ internal mehul-agent repo
 
 Use the same lens set for every child of one orchestration.
 
+## No contact with other humans (MKAR-1125, hard rule)
+
+A review is private: never post, comment, approve, request changes, request reviewers, @mention, or
+message the PR author, reviewers, or anyone else, in any medium, unless Mehul explicitly asked for
+that specific contact. Lenses describe how someone reviews; they are never a reason to contact that
+person. Findings go only to the parent pane.
+
 ## 1. Capture and refresh the parent identity
 
 `HERDR_WORKSPACE_ID` and `HERDR_TAB_ID` can be stale if this pane was moved.
