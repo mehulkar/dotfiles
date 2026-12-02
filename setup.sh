@@ -255,6 +255,12 @@ function claude_stuff() {
     mkdir -p "$HOME/.pi/agent/extensions"
     make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/pi-extensions/board-inbox.ts" "$HOME/.pi/agent/extensions/board-inbox.ts"
   fi
+  # Slack mention guard for Pi agents posting as Mehul (MKAR-1126): a slack-cli shim and a Slack MCP hook.
+  if [ -f "$HOME/dev/vercel/vercel-core/mehul-agent/skills/slack/scripts/slack-cli-shim" ]; then
+    mkdir -p "$HOME/.pi/agent/bin" "$HOME/.pi/agent/extensions"
+    make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/skills/slack/scripts/slack-cli-shim" "$HOME/.pi/agent/bin/slack-cli"
+    make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/pi-extensions/slack-mention-guard.ts" "$HOME/.pi/agent/extensions/slack-mention-guard.ts"
+  fi
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.agents/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.claude/CLAUDE.md"
