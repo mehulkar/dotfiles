@@ -67,7 +67,7 @@ Repo-specific AGENTS.md decides where code changes happen.
 
 - Never prepend `cd <path> &&` to a git command. If you need to target a different directory, use `git
   -C <path> <subcommand>` instead. The `cd X && git ...` pattern triggers a permission prompt every
-  time, and after `EnterWorktree` the CWD is already the worktree so the `cd` is redundant anyway.
+  time.
 
 - Never force push, unless explicitly asked to.
 
