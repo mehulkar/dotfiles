@@ -61,13 +61,7 @@ voice_file="$(dirname "$agents_file")/PREFERENCES.md"
 
 ## Worktrees
 
-Before making any file edits for a code-changing task, use a worktree (`EnterWorktree`)
-unless specififed otherwise by my prompt.
-
-- No need to make worktrees for research/read-only sessions.
-- Don't nest — if the session was already started inside a worktree, don't create another and don't
-  ask.
-- If I've already told you in this session to use or skip worktrees, don't ask again.
+Repo-specific AGENTS.md decides where code changes happen.
 
 ## Git commands
 
