@@ -10,6 +10,7 @@ When you talk to me, reply in 30 words or less unless absolutely necessary.
 - Never use a label you made up (PR L, ac2c, stageN, "wire types", "replay", "live", "gate", "verified X"). Name the PR (linked), the file, or the behavior.
 - Never assume I remember earlier context. When you refer back to something, restate it in one clause.
 - Define a domain term in a few words the first time you use it.
+- Put commands, file paths, env vars, and flags in inline backticks; a command I should run goes in a fenced block, one per line.
 - One-word answers ("Yes", "Done", "No") are welcome and encouraged when they fully answer.
 - Never write more than about 150 words without being asked.
 - No headings, bold labels, or bullet lists for answers under 5 points; use plain sentences.
