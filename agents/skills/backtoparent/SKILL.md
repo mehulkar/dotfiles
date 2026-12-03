@@ -51,14 +51,19 @@ python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/em/scripts/session
 
 ## Recipe
 
-Capture the child's current identity:
+Capture the child's current identity. Herdr renumbers a pane that moves to another tab or workspace,
+and Pi's `HERDR_*` env vars keep the old ids, so read the live ones (they fall back to the env):
 
 ```sh
+LIVE=/Users/mehulkar/dev/vercel/vercel-core/.agents/skills/safe-herdr-message/scripts/live_pane.py
+eval "$(python3 "$LIVE" --shell)"
 CHILD_PANE_ID="${HERDR_PANE_ID:?backtoparent must run inside Herdr}"
 CHILD_TAB_ID="${HERDR_TAB_ID:?child tab ID is unavailable}"
 CHILD_WORKSPACE_ID="${HERDR_WORKSPACE_ID:?child workspace ID is unavailable}"
 CHILD_AGENT_ID="${PI_SESSION_ID:?child Pi agent ID is unavailable}"
 ```
+
+`send.py` also replaces a leading identity block with the live one.
 
 Build every message with this identity block at the very beginning, before the
 report text:
@@ -93,8 +98,10 @@ python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/safe-herdr-message
 # 2 the parent pane is gone or changed workspace. Do not bypass the helper.
 ```
 
-If the parent pane does not exist or its workspace does not match, do not guess
-another target. Report locally that the parent could not be reached.
+If send.py exits 2, the parent's pane may have moved. Look it up by the parent agent id from the
+initial prompt: `python3 "$LIVE" --session-id <parent agent id> --json` prints its live pane and
+workspace (exit 1 when no pane runs it); send there. Otherwise do not guess another target. Report
+locally that the parent could not be reached.
 
 ## Rules
 
