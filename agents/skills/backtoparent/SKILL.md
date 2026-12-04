@@ -57,7 +57,7 @@ and Pi's `HERDR_*` env vars keep the old ids, so read the live ones (they fall b
 ```sh
 LIVE=/Users/mehulkar/dev/vercel/vercel-core/.agents/skills/safe-herdr-message/scripts/live_pane.py
 eval "$(python3 "$LIVE" --shell)"
-CHILD_PANE_ID="${HERDR_PANE_ID:?backtoparent must run inside Herdr}"
+CHILD_PANE_ID="${HERDR_PANE_ID:?backtoparent must run inside Herdr or Rex}"
 CHILD_TAB_ID="${HERDR_TAB_ID:?child tab ID is unavailable}"
 CHILD_WORKSPACE_ID="${HERDR_WORKSPACE_ID:?child workspace ID is unavailable}"
 CHILD_AGENT_ID="${PI_SESSION_ID:?child Pi agent ID is unavailable}"
@@ -109,7 +109,7 @@ locally that the parent could not be reached.
 - Use the exact parent pane and workspace IDs from the initial prompt.
 - Use the shared safe-herdr-message helper; it verifies the parent workspace and posts without waiting.
 - Send one concise, self-contained message.
-- Do not use `herdr agent prompt` or raw terminal input directly.
+- Do not use `mux agent prompt` or raw terminal input directly.
 - Never request or suggest pane cleanup unless the initial PM research prompt explicitly supplied the
   cleanup-request handshake. In that case, include the exact requested line and remain idle for follow-ups.
   Pane lifecycle is always controlled by the parent, which closes Pi panes with `session_cost.py close

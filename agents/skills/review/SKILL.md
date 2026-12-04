@@ -65,9 +65,9 @@ Treat the current pane as authoritative: inspect it, compare its workspace and
 tab IDs with the environment, and replace the variables when they differ.
 
 ```sh
-PARENT_PANE_ID="${HERDR_PANE_ID:?review must run inside Herdr}"
+PARENT_PANE_ID="${HERDR_PANE_ID:?review must run inside Herdr or Rex}"
 PARENT_AGENT_ID="${PI_SESSION_ID:?parent Pi agent ID is unavailable}"
-PARENT_PANE_JSON="$(herdr pane get "$PARENT_PANE_ID")"
+PARENT_PANE_JSON="$(mux pane get "$PARENT_PANE_ID")"
 CURRENT_WORKSPACE_ID="$(jq -r '.result.pane.workspace_id' <<<"$PARENT_PANE_JSON")"
 CURRENT_TAB_ID="$(jq -r '.result.pane.tab_id' <<<"$PARENT_PANE_JSON")"
 
@@ -124,7 +124,7 @@ Name each child `rv-<repo>-<N>-<short-model>` so concurrent reviewers are distin
 `<short-model>` is a brief model tag (e.g. `opus`, `gpt`, `kimi`). Without a model, use `rv-<repo>-<N>`.
 Herdr agent names are capped at 32 characters and allow only `[a-z0-9_-]` (no dots), so never include
 the owner, full provider path, or version numbers; truncate `<repo>` if the name would still exceed 32.
-Do not create a new workspace, use `herdr agent start`
+Do not create a new workspace, use `mux agent start`
 directly, or monitor children.
 
 Use this self-contained review prompt with every placeholder replaced:
@@ -185,7 +185,7 @@ When the callback arrives:
    message. Resolve the child's session path and recompute its final cost after the callback:
 
    ```sh
-   CHILD_SESSION_FILE="$(herdr agent get "<child-pane-id>" | jq -r '.result.agent.agent_session.value')"
+   CHILD_SESSION_FILE="$(mux agent get "<child-pane-id>" | jq -r '.result.agent.agent_session.value')"
    python3 /Users/mehulkar/.agents/skills/review/scripts/session-cost.py "$CHILD_SESSION_FILE"
    ```
 
@@ -209,11 +209,11 @@ When the callback arrives:
 4. Verify the pane still belongs to the supplied workspace and tab:
 
    ```sh
-   herdr pane get "<child-pane-id>"
+   mux pane get "<child-pane-id>"
    ```
 
 5. Shut down the review agent and pane. The helper records the child's session in the session-cost
-   ledger, then closes the pane; never use bare `herdr pane close`:
+   ledger, then closes the pane; never use bare `mux pane close`:
 
    ```sh
    python3 /Users/mehulkar/dev/vercel/vercel-core/.agents/skills/em/scripts/session_cost.py close \
@@ -248,7 +248,7 @@ guess from a positional pane ID.
 
 ## Rules
 
-- Before creating a tab, call `herdr pane get "$HERDR_PANE_ID"` and refresh stale `HERDR_WORKSPACE_ID` and `HERDR_TAB_ID` values from the result.
+- Before creating a tab, call `mux pane get "$HERDR_PANE_ID"` and refresh stale `HERDR_WORKSPACE_ID` and `HERDR_TAB_ID` values from the result.
 - Allocate review panes only with `scripts/review-slots.py`: at most 4 panes per `reviews` tab, overflow
   into `reviews (2)`, `reviews (3)`, and so on.
 - Never create or switch to a separate review workspace.

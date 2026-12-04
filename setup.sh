@@ -295,6 +295,12 @@ function claude_stuff() {
     mkdir -p "$HOME/.pi/agent/extensions"
     make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/pi-extensions/reply-lint.ts" "$HOME/.pi/agent/extensions/reply-lint.ts"
   fi
+  # mux: one herdr-style CLI for Herdr or Rex, plus the Pi extension that gives Pi a pane identity and status under Rex.
+  if [ -f "$HOME/dev/vercel/vercel-core/mehul-agent/skills/mux/scripts/mux.py" ]; then
+    mkdir -p "$HOME/.local/bin" "$HOME/.pi/agent/extensions"
+    make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/skills/mux/scripts/mux.py" "$HOME/.local/bin/mux"
+    make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/pi-extensions/mux-agent-state.ts" "$HOME/.pi/agent/extensions/mux-agent-state.ts"
+  fi
   fx_permissions
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/AGENTS.md"
   make_symlink "$SCRIPT_DIR/agents/AGENTS.md" "$HOME/.agents/AGENTS.md"
