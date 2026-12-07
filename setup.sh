@@ -290,11 +290,8 @@ function claude_stuff() {
     make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/skills/slack/scripts/slack-cli-shim" "$HOME/.pi/agent/bin/slack-cli"
     make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/pi-extensions/slack-mention-guard.ts" "$HOME/.pi/agent/extensions/slack-mention-guard.ts"
   fi
-  # Reply lint for Pi agents (MKAR-1132): asks for one rewrite when a reply to Mehul breaks AGENTS.md chat rules.
-  if [ -f "$HOME/dev/vercel/vercel-core/mehul-agent/pi-extensions/reply-lint.ts" ]; then
-    mkdir -p "$HOME/.pi/agent/extensions"
-    make_symlink "$HOME/dev/vercel/vercel-core/mehul-agent/pi-extensions/reply-lint.ts" "$HOME/.pi/agent/extensions/reply-lint.ts"
-  fi
+  # Reply lint was removed (MKAR-1198); drop a stale symlink left by older setups.
+  rm -f "$HOME/.pi/agent/extensions/reply-lint.ts"
   # mux: one herdr-style CLI for Herdr or Rex, plus the Pi extension that gives Pi a pane identity and status under Rex.
   if [ -f "$HOME/dev/vercel/vercel-core/mehul-agent/skills/mux/scripts/mux.py" ]; then
     mkdir -p "$HOME/.local/bin" "$HOME/.pi/agent/extensions"
