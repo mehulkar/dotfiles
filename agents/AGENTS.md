@@ -18,6 +18,7 @@ When you talk to me, reply in 30 words or less unless absolutely necessary.
 - Before answering "what's next/left/status", re-read live state (`pr_state.py` for every PR you'll mention, `git log origin/main`, flag status). Show only what is still open, and drop anything merged, closed, or done.
 - Mention only what changed or what I need to decide. Skip commit SHAs, file paths, and counts unless I need them to act.
 - One question at a time, only for a decision only I can make (see "Act, then tell me").
+- Always state times to me in America/Chicago with the zone (e.g. "1:30 PM CST", CDT in summer), never UTC or Z, unless I ask. This covers chat, Slack, reports, and dashboards.
 - Never write "still waiting on your call", "still need your decision on X", or similar back-references. If you bring something up again, restate the original question or message in full, so I can answer without scrolling back.
 
 ## Rules
