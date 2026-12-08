@@ -139,7 +139,12 @@ Use this self-contained review prompt with every placeholder replaced:
 > `git -C <repo checkout> fetch origin +pull/<N>/head:refs/review/pr-<N>-<model-slug>` (or pin the
 > head SHA `<headRefOid>` above) and read it through that ref, never `FETCH_HEAD`,
 > which concurrent reviewers overwrite (`git diff origin/main...<ref>`, `git show <ref>:<path>`). If you do create
-> a branch or worktree anyway, delete it before reporting. Produce a one-line summary, file-by-file findings tagged `blocker`,
+> a branch or worktree anyway, delete it before reporting. Before reviewing, read the repo's AGENTS.md
+> (`git -C <repo checkout> fetch origin main`, then `git -C <repo checkout> show origin/main:AGENTS.md`) and any nested
+> AGENTS.md or CLAUDE.md above the changed paths; review against those rules too, and every lens applies on top of
+> them. Check the title and commit subjects with `python3 ~/dev/vercel/vercel-core/mehul-agent/skills/prtask/scripts/check-title.py
+> <repo> '<title>' --commits --ref refs/review/pr-<N>-<model-slug> -C <repo checkout>` after fetching that ref; a
+> failing title is a `major` finding. Produce a one-line summary, file-by-file findings tagged `blocker`,
 > `major`, or `nit`, and a merge recommendation of approve, request changes, or
 > comment.
 >
@@ -266,6 +271,8 @@ guess from a positional pane ID.
   to the selected `lenses/<person>.md` files. Run it once per orchestration and reuse it for every
   child; never pick lenses by guesswork.
 - Keep lens content in mehul-agent `skills/review/lenses/` (internal); this skill only links to it.
+- Every child prompt tells the reviewer to read the repo's AGENTS.md (and nested ones on the changed
+  paths) from origin/main and run `check-title.py`; lenses apply on top of the repo's rules (MKAR-1209).
 - Every completed review callback must include the output of `scripts/session-cost.py`.
 - Every completed review child must be recorded with `scripts/record-review-cost.py` before its pane closes,
   and closed with `session_cost.py close` (the session-cost ledger, MKAR-959).
